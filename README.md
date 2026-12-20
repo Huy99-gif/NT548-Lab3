@@ -24,7 +24,6 @@ Nội dung chính:
 4. 3 PrometheusRule (`AppDown`, `AppHighErrorRate`, `NodeCPUHigh`), Alertmanager gửi cảnh báo qua **Email** (token/mật khẩu nằm trong Kubernetes Secret).
 5. 2 dashboard Grafana tự xây dựng (JSON), nạp qua ConfigMap.
 
-> Về kênh cảnh báo: giảng viên đã đồng ý cho phép chỉ dùng Email (Slack bị chặn truy cập từ mạng của nhóm).
 
 ## 2. Cấu trúc thư mục
 
