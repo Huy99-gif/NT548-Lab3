@@ -1,0 +1,38 @@
+# ===== Secret / mật khẩu: KHÔNG ĐƯỢC commit =====
+*.secret.yaml
+*-secret.yaml
+*secrets*.yaml
+secret*.yaml
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.p12
+
+# ===== Kubernetes / Helm =====
+kubeconfig
+*.kubeconfig
+.kube/
+charts/*.tgz
+helm-cache/
+
+# ===== Hệ điều hành / editor =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# ===== File tạm, nháp, log =====
+*.log
+*.tmp
+*.bak
+*.swp
+notes.txt
+nhap*.txt
+
+# ===== Báo cáo, ảnh chụp (nộp riêng, không đẩy lên repo) =====
+*.docx
+~$*.docx
+screenshots/

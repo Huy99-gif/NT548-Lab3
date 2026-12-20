@@ -1,0 +1,40 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab03-alerts
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: lab03.app
+      rules:
+        - alert: AppDown
+          expr: kube_deployment_status_replicas_available{namespace="demo"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Dịch vụ {{ $labels.deployment }} không còn pod nào sẵn sàng"
+            description: "Deployment {{ $labels.deployment }} trong namespace {{ $labels.namespace }} có 0 replica khả dụng trong hơn 1 phút."
+        - alert: AppHighErrorRate
+          expr: |
+            sum by (app) (rate(http_requests_total{namespace="demo",status=~"5.."}[2m]))
+              /
+            sum by (app) (rate(http_requests_total{namespace="demo"}[2m])) > 0.05
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Tỉ lệ lỗi 5xx của {{ $labels.app }} cao"
+            description: "Tỉ lệ lỗi 5xx của {{ $labels.app }} là {{ $value | humanizePercentage }} (ngưỡng 5%)."
+    - name: lab03.node
+      rules:
+        - alert: NodeCPUHigh
+          expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CPU node {{ $labels.instance }} cao"
+            description: "CPU node {{ $labels.instance }} đang ở mức {{ $value | printf \"%.1f\" }}% (ngưỡng 80%)."

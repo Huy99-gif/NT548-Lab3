@@ -1,0 +1,30 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: lab03-notify
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  route:
+    receiver: email
+    groupBy: [alertname]
+    groupWait: 10s
+    groupInterval: 1m
+    repeatInterval: 1h
+    matchers:
+      - name: severity
+        matchType: =~
+        value: "warning|critical"
+  receivers:
+    - name: email
+      emailConfigs:
+        - to: "ga644376@gmail.com"
+          from: "emailbt508@gmail.com"
+          smarthost: "smtp.gmail.com:587"
+          authUsername: "emailbt508@gmail.com"
+          authPassword:
+            name: alertmanager-secrets
+            key: smtp-password
+          requireTLS: true
+          sendResolved: true

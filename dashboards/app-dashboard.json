@@ -1,0 +1,51 @@
+{
+  "title": "Lab03 - Demo App",
+  "uid": "lab03-demo-app",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "tags": ["lab03"],
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Request rate (req/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "{{app}}",
+          "expr": "sum by (app) (rate(http_requests_total{namespace=\"demo\"}[1m]))" }
+      ]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Error rate (5xx ratio)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0 }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "{{app}}",
+          "expr": "sum by (app) (rate(http_requests_total{namespace=\"demo\",status=~\"5..\"}[1m])) / sum by (app) (rate(http_requests_total{namespace=\"demo\"}[1m]))" }
+      ]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Latency p95 (seconds)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "legendFormat": "{{app}}",
+          "expr": "histogram_quantile(0.95, sum by (le, app) (rate(http_request_duration_seconds_bucket{namespace=\"demo\"}[1m])))" }
+      ]
+    },
+    {
+      "id": 4, "type": "stat", "title": "Available replicas",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "options": { "colorMode": "background", "textMode": "value_and_name" },
+      "targets": [
+        { "refId": "A", "instant": true, "legendFormat": "{{deployment}}",
+          "expr": "kube_deployment_status_replicas_available{namespace=\"demo\"}" }
+      ]
+    }
+  ]
+}

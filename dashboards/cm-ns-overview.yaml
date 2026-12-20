@@ -1,0 +1,50 @@
+apiVersion: v1
+data:
+  cluster-overview.json: "{\r\n  \"title\": \"Lab03 - Namespace Overview\",\r\n  \"uid\":
+    \"lab03-ns-overview\",\r\n  \"schemaVersion\": 39,\r\n  \"version\": 1,\r\n  \"refresh\":
+    \"30s\",\r\n  \"time\": { \"from\": \"now-1h\", \"to\": \"now\" },\r\n  \"tags\":
+    [\"lab03\"],\r\n  \"templating\": {\r\n    \"list\": [\r\n      {\r\n        \"name\":
+    \"namespace\",\r\n        \"label\": \"Namespace\",\r\n        \"type\": \"query\",\r\n
+    \       \"datasource\": { \"type\": \"prometheus\", \"uid\": \"prometheus\" },\r\n
+    \       \"query\": { \"query\": \"label_values(kube_pod_info, namespace)\", \"refId\":
+    \"ns\" },\r\n        \"definition\": \"label_values(kube_pod_info, namespace)\",\r\n
+    \       \"includeAll\": true,\r\n        \"multi\": true,\r\n        \"refresh\":
+    2,\r\n        \"current\": { \"text\": \"All\", \"value\": \"$__all\" }\r\n      }\r\n
+    \   ]\r\n  },\r\n  \"panels\": [\r\n    {\r\n      \"id\": 1, \"type\": \"timeseries\",
+    \"title\": \"CPU usage by namespace (cores)\",\r\n      \"datasource\": { \"type\":
+    \"prometheus\", \"uid\": \"prometheus\" },\r\n      \"gridPos\": { \"h\": 8, \"w\":
+    12, \"x\": 0, \"y\": 0 },\r\n      \"fieldConfig\": { \"defaults\": { \"unit\":
+    \"short\" }, \"overrides\": [] },\r\n      \"targets\": [\r\n        { \"refId\":
+    \"A\", \"legendFormat\": \"{{namespace}}\",\r\n          \"expr\": \"sum by (namespace)
+    (rate(container_cpu_usage_seconds_total{namespace=~\\\"$namespace\\\", container!=\\\"\\\"}[5m]))\"
+    }\r\n      ]\r\n    },\r\n    {\r\n      \"id\": 2, \"type\": \"timeseries\",
+    \"title\": \"Memory (working set) by namespace\",\r\n      \"datasource\": { \"type\":
+    \"prometheus\", \"uid\": \"prometheus\" },\r\n      \"gridPos\": { \"h\": 8, \"w\":
+    12, \"x\": 12, \"y\": 0 },\r\n      \"fieldConfig\": { \"defaults\": { \"unit\":
+    \"bytes\" }, \"overrides\": [] },\r\n      \"targets\": [\r\n        { \"refId\":
+    \"A\", \"legendFormat\": \"{{namespace}}\",\r\n          \"expr\": \"sum by (namespace)
+    (container_memory_working_set_bytes{namespace=~\\\"$namespace\\\", container!=\\\"\\\"})\"
+    }\r\n      ]\r\n    },\r\n    {\r\n      \"id\": 3, \"type\": \"stat\", \"title\":
+    \"Number of Pods\",\r\n      \"datasource\": { \"type\": \"prometheus\", \"uid\":
+    \"prometheus\" },\r\n      \"gridPos\": { \"h\": 6, \"w\": 6, \"x\": 0, \"y\":
+    8 },\r\n      \"targets\": [\r\n        { \"refId\": \"A\", \"instant\": true,\r\n
+    \         \"expr\": \"count(kube_pod_info{namespace=~\\\"$namespace\\\"})\" }\r\n
+    \     ]\r\n    },\r\n    {\r\n      \"id\": 4, \"type\": \"bargauge\", \"title\":
+    \"Pod status (by phase)\",\r\n      \"datasource\": { \"type\": \"prometheus\",
+    \"uid\": \"prometheus\" },\r\n      \"gridPos\": { \"h\": 6, \"w\": 9, \"x\":
+    6, \"y\": 8 },\r\n      \"options\": { \"orientation\": \"horizontal\", \"displayMode\":
+    \"gradient\" },\r\n      \"targets\": [\r\n        { \"refId\": \"A\", \"instant\":
+    true, \"legendFormat\": \"{{phase}}\",\r\n          \"expr\": \"sum by (phase)
+    (kube_pod_status_phase{namespace=~\\\"$namespace\\\"})\" }\r\n      ]\r\n    },\r\n
+    \   {\r\n      \"id\": 5, \"type\": \"table\", \"title\": \"Pods by namespace
+    and phase\",\r\n      \"datasource\": { \"type\": \"prometheus\", \"uid\": \"prometheus\"
+    },\r\n      \"gridPos\": { \"h\": 6, \"w\": 9, \"x\": 15, \"y\": 8 },\r\n      \"targets\":
+    [\r\n        { \"refId\": \"A\", \"instant\": true, \"format\": \"table\",\r\n
+    \         \"expr\": \"sum by (namespace, phase) (kube_pod_status_phase{namespace=~\\\"$namespace\\\"})
+    > 0\" }\r\n      ]\r\n    }\r\n  ]\r\n}"
+kind: ConfigMap
+metadata:
+  labels:
+    grafana_dashboard: "1"
+  name: dashboard-ns-overview
+  namespace: monitoring

@@ -1,0 +1,38 @@
+apiVersion: v1
+data:
+  app-dashboard.json: "{\r\n  \"title\": \"Lab03 - Demo App\",\r\n  \"uid\": \"lab03-demo-app\",\r\n
+    \ \"schemaVersion\": 39,\r\n  \"version\": 1,\r\n  \"refresh\": \"10s\",\r\n  \"time\":
+    { \"from\": \"now-30m\", \"to\": \"now\" },\r\n  \"tags\": [\"lab03\"],\r\n  \"panels\":
+    [\r\n    {\r\n      \"id\": 1, \"type\": \"timeseries\", \"title\": \"Request
+    rate (req/s)\",\r\n      \"datasource\": { \"type\": \"prometheus\", \"uid\":
+    \"prometheus\" },\r\n      \"gridPos\": { \"h\": 8, \"w\": 12, \"x\": 0, \"y\":
+    0 },\r\n      \"fieldConfig\": { \"defaults\": { \"unit\": \"reqps\" }, \"overrides\":
+    [] },\r\n      \"targets\": [\r\n        { \"refId\": \"A\", \"legendFormat\":
+    \"{{app}}\",\r\n          \"expr\": \"sum by (app) (rate(http_requests_total{namespace=\\\"demo\\\"}[1m]))\"
+    }\r\n      ]\r\n    },\r\n    {\r\n      \"id\": 2, \"type\": \"timeseries\",
+    \"title\": \"Error rate (5xx ratio)\",\r\n      \"datasource\": { \"type\": \"prometheus\",
+    \"uid\": \"prometheus\" },\r\n      \"gridPos\": { \"h\": 8, \"w\": 12, \"x\":
+    12, \"y\": 0 },\r\n      \"fieldConfig\": { \"defaults\": { \"unit\": \"percentunit\",
+    \"min\": 0 }, \"overrides\": [] },\r\n      \"targets\": [\r\n        { \"refId\":
+    \"A\", \"legendFormat\": \"{{app}}\",\r\n          \"expr\": \"sum by (app) (rate(http_requests_total{namespace=\\\"demo\\\",status=~\\\"5..\\\"}[1m]))
+    / sum by (app) (rate(http_requests_total{namespace=\\\"demo\\\"}[1m]))\" }\r\n
+    \     ]\r\n    },\r\n    {\r\n      \"id\": 3, \"type\": \"timeseries\", \"title\":
+    \"Latency p95 (seconds)\",\r\n      \"datasource\": { \"type\": \"prometheus\",
+    \"uid\": \"prometheus\" },\r\n      \"gridPos\": { \"h\": 8, \"w\": 12, \"x\":
+    0, \"y\": 8 },\r\n      \"fieldConfig\": { \"defaults\": { \"unit\": \"s\" },
+    \"overrides\": [] },\r\n      \"targets\": [\r\n        { \"refId\": \"A\", \"legendFormat\":
+    \"{{app}}\",\r\n          \"expr\": \"histogram_quantile(0.95, sum by (le, app)
+    (rate(http_request_duration_seconds_bucket{namespace=\\\"demo\\\"}[1m])))\" }\r\n
+    \     ]\r\n    },\r\n    {\r\n      \"id\": 4, \"type\": \"stat\", \"title\":
+    \"Available replicas\",\r\n      \"datasource\": { \"type\": \"prometheus\", \"uid\":
+    \"prometheus\" },\r\n      \"gridPos\": { \"h\": 8, \"w\": 12, \"x\": 12, \"y\":
+    8 },\r\n      \"options\": { \"colorMode\": \"background\", \"textMode\": \"value_and_name\"
+    },\r\n      \"targets\": [\r\n        { \"refId\": \"A\", \"instant\": true, \"legendFormat\":
+    \"{{deployment}}\",\r\n          \"expr\": \"kube_deployment_status_replicas_available{namespace=\\\"demo\\\"}\"
+    }\r\n      ]\r\n    }\r\n  ]\r\n}"
+kind: ConfigMap
+metadata:
+  labels:
+    grafana_dashboard: "1"
+  name: dashboard-demo-app
+  namespace: monitoring
