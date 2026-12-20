@@ -1,4 +1,4 @@
-# ===== Secret / mật khẩu: KHÔNG ĐƯỢC commit =====
+# /*===== Secret / mật khẩu: KHÔNG ĐƯỢC commit =====*/
 *.secret.yaml
 *-secret.yaml
 *secrets*.yaml
